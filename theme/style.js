@@ -12,7 +12,9 @@
     var root = document.documentElement;
     var KEY = 'exe-boost-drawer';
     var NARROW = '(max-width: 991.98px)';
-    var assetBase = document.currentScript ? new URL('.', document.currentScript.src) : null;
+    // Packaged previews inline the script and resolve relative images inside the package.
+    var logoPath = document.currentScript?.src ? new URL('icons/exe-logo.svg', document.currentScript.src).href
+        : (root.id === 'exe-index' ? 'theme/' : '../theme/') + 'icons/exe-logo.svg';
 
     // Before the first paint: the drawer is placed by CSS, so the page never jumps.
     root.classList.add('boost-js');
@@ -45,9 +47,7 @@
     }
 
     function samePage(a, b) {
-        var x = new URL(a, location.href);
-        var y = new URL(b, location.href);
-        return x.origin + x.pathname === y.origin + y.pathname;
+        return a.split(/[?#]/, 1)[0] === b.split(/[?#]/, 1)[0];
     }
 
     function init() {
@@ -75,7 +75,7 @@
         var brand = element('a', 'boost-brand');
         brand.href = links.length ? links[0].href : '#';
         var logo = element('img', 'boost-logo');
-        logo.src = new URL('icons/exe-logo.svg', assetBase || location.href).href;
+        logo.src = logoPath;
         logo.alt = '';
         brand.append(logo, element('span'));
         brand.lastChild.textContent = courseTitle;
@@ -277,7 +277,7 @@
                 while ((item = item.parentElement.closest('#siteNav li'))) depth++;
                 select.append(new Option('  '.repeat(depth) + link.textContent.trim(), link.href, false, false));
             });
-            select.addEventListener('change', function () { if (select.value) location.href = select.value; });
+            select.addEventListener('change', function () { if (select.selectedIndex > 0) links[select.selectedIndex - 1].click(); });
             jump.append(label, select);
             buttons.querySelector('.nav-button-left').after(jump);
         }
